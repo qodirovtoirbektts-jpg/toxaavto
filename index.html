@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Toxa Avto — Avtomobilsozlik va Xarid Ensiklopediyasi (10 Bob)</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#ff2a2a;
+  --primary-glow:rgba(255,42,42,0.4);
+  --dark:#0b0d13;
+  --panel:rgba(20,24,35,0.85);
+  --border:rgba(255,42,42,0.25);
+  --text:#f0f4fc;
+  --muted:#8d98af;
+}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--dark);
+  color:var(--text);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+canvas#roadCanvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+.site-content{position:relative;z-index:1;}
+
+header{
+  padding:1.1rem 3rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(11,13,19,0.92);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.brand{
+  font-family:'Montserrat',sans-serif;
+  font-size:1.6rem;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.brand span{color:var(--primary);}
+.badge-tag{
+  font-size:0.65rem;
+  background:var(--primary);
+  color:#fff;
+  padding:2px 8px;
+  border-radius:4px;
+  font-weight:700;
+  letter-spacing:1px;
+  margin-left:8px;
+}
+nav{display:flex;gap:1.8rem;align-items:center;}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:0.88rem;transition:all 0.3s;}
+nav a:hover{color:var(--primary);}
+.lang-cluster{display:flex;border:1px solid rgba(255,255,255,0.15);border-radius:6px;overflow:hidden;}
+.l-btn{background:transparent;border:none;color:var(--muted);padding:4px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;}
+.l-btn.active{background:var(--primary);color:#fff;}
+
+.hero{
+  min-height:75vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:3.5rem 1.5rem 2rem;
+}
+.hero-tag{
+  font-family:'Montserrat',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:4px;
+  font-size:0.85rem;
+  color:var(--primary);
+  font-weight:700;
+  margin-bottom:1rem;
+  background:rgba(255,42,42,0.1);
+  padding:6px 16px;
+  border-radius:30px;
+  border:1px solid rgba(255,42,42,0.25);
+}
+.hero h1{
+  font-family:'Montserrat',sans-serif;
+  font-size:clamp(2.4rem, 5.5vw, 4.4rem);
+  font-weight:900;
+  line-height:1.15;
+  margin-bottom:1.2rem;
+  background:linear-gradient(135deg,#ffffff 0%,#d0d7e6 50%,#8d98af 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.rotating-sub{
+  font-size:1.35rem;
+  color:var(--muted);
+  min-height:2.2rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:2rem;
+}
+
+/* 10 Bob Mundarijasi */
+.toc-bar{
+  max-width:1250px;
+  margin:0 auto 3.5rem;
+  padding:1.5rem 2rem;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.6);
+}
+.toc-title{
+  font-family:'Montserrat',sans-serif;
+  font-size:1.2rem;
+  color:var(--primary);
+  margin-bottom:1.2rem;
+  font-weight:800;
+}
+.toc-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:10px;
+}
+.toc-item{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:8px 12px;
+  border-radius:8px;
+  color:var(--text);
+  text-decoration:none;
+  font-size:0.85rem;
+  font-weight:600;
+  transition:all 0.25s;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.toc-item:hover{
+  background:rgba(255,42,42,0.15);
+  border-color:var(--primary);
+  color:var(--primary);
+  transform:translateX(4px);
+}
+.toc-item span{color:var(--primary);font-family:'Montserrat',sans-serif;font-size:0.8rem;font-weight:800;}
+
+/* 10 Bob Darslik */
+.chapters-wrapper{
+  max-width:1250px;
+  margin:0 auto 6rem;
+  padding:0 2rem;
+}
+.auto-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:3rem 2.5rem;
+  margin-bottom:3.5rem;
+  box-shadow:0 20px 50px rgba(0,0,0,0.6);
+  position:relative;
+  overflow:hidden;
+}
+.auto-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;
+  width:6px;height:100%;
+  background:linear-gradient(to bottom, var(--primary), #880000);
+}
+.auto-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:1.5rem;
+  flex-wrap:wrap;
+  gap:1rem;
+}
+.auto-badge{
+  font-family:'Montserrat',sans-serif;
+  font-size:0.85rem;
+  font-weight:800;
+  letter-spacing:1px;
+  color:var(--primary);
+  background:rgba(255,42,42,0.12);
+  border:1px solid var(--primary);
+  padding:4px 14px;
+  border-radius:20px;
+}
+.auto-title{
+  font-family:'Montserrat',sans-serif;
+  font-size:2.1rem;
+  font-weight:800;
+  color:#fff;
+  margin-bottom:0.8rem;
+}
+.auto-desc{
+  font-size:1.05rem;
+  color:var(--muted);
+  line-height:1.7;
+  margin-bottom:2rem;
+}
+.auto-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:2.5rem;
+  align-items:center;
+  margin-bottom:2.5rem;
+}
+.auto-img{
+  width:100%;
+  height:340px;
+  object-fit:cover;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.1);
+}
+.auto-body h4{
+  font-family:'Montserrat',sans-serif;
+  font-size:1.3rem;
+  font-weight:800;
+  color:#fff;
+  margin-bottom:0.8rem;
+}
+.auto-body p{
+  color:#cbd5e1;
+  font-size:0.95rem;
+  line-height:1.8;
+  margin-bottom:1.2rem;
+}
+.auto-list{list-style:none;}
+.auto-list li{
+  position:relative;
+  padding-left:1.5rem;
+  margin-bottom:0.6rem;
+  color:#f1f5f9;
+  font-size:0.92rem;
+}
+.auto-list li::before{
+  content:'🏎️';
+  position:absolute;
+  left:0;
+  font-size:0.85rem;
+}
+.auto-action-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-top:1.5rem;
+  border-top:1px solid rgba(255,255,255,0.08);
+  flex-wrap:wrap;
+  gap:1rem;
+}
+.btn-primary{
+  background:var(--primary);
+  color:#fff;
+  font-weight:800;
+  font-size:0.85rem;
+  border:none;
+  padding:8px 22px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:all 0.3s;
+}
+.btn-primary:hover{
+  background:#ff4747;
+  box-shadow:0 0 16px var(--primary);
+}
+
+/* Toast */
+#toast{
+  position:fixed;
+  bottom:30px;right:30px;
+  background:rgba(20,24,35,0.95);
+  border:1px solid var(--primary);
+  box-shadow:0 0 25px var(--primary-glow);
+  color:#fff;
+  padding:1rem 1.8rem;
+  border-radius:10px;
+  z-index:9999;
+  font-weight:600;
+  opacity:0;
+  transform:translateY(20px);
+  pointer-events:none;
+  transition:all 0.3s ease;
+}
+#toast.show{opacity:1;transform:translateY(0);}
+
+footer{
+  text-align:center;
+  padding:3.5rem 2rem;
+  border-top:1px solid rgba(255,255,255,0.08);
+  color:var(--muted);
+  font-size:0.85rem;
+}
+@media(max-width:850px){
+  header{padding:1rem;}
+  nav{display:none;}
+  .auto-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<canvas id="roadCanvas"></canvas>
+
+<div class="site-content">
+  <header>
+    <div class="brand">
+      TOXA <span>AVTO</span>
+      <span class="badge-tag">10 BOB</span>
+    </div>
+    <nav>
+      <a href="#toc">Mundarija</a>
+      <a href="#a1">1. Dvigatellar</a>
+      <a href="#a2">2. Elektromobillar</a>
+      <a href="#a6">6. ADAS Xavfsizlik</a>
+      <a href="#a8">8. Katalog</a>
+    </nav>
+    <div class="lang-cluster">
+      <button class="l-btn active" onclick="setLang('uz')">UZ</button>
+      <button class="l-btn" onclick="setLang('ru')">RU</button>
+      <button class="l-btn" onclick="setLang('en')">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tag">
+      ⚡ 10 TA TO'LIQ AVTO-MUHANDISLIK BOBI ⚡
+    </div>
+    <h1>Zamonaviy Avtomobilsozlik Ensiklopediyasi</h1>
+    <div class="rotating-sub">
+      <span>Dvigatel turlari, 800V elektro-arxitektura, xavfsizlik va xarid darsligi...</span>
+    </div>
+  </section>
+
+  <!-- Mundarija -->
+  <div class="toc-bar" id="toc">
+    <div class="toc-title">🚘 Ensiklopediya Mundarijasi (10 ta Kengaytirilgan Mavzu):</div>
+    <div class="toc-grid">
+      <a href="#a1" class="toc-item"><span>01</span> Dvigatel Turlari (V6, V8, Turbo)</a>
+      <a href="#a2" class="toc-item"><span>02</span> Elektromobillar (EV & 800V)</a>
+      <a href="#a3" class="toc-item"><span>03</span> Gibrid Kuch Qurilmalari (PHEV)</a>
+      <a href="#a4" class="toc-item"><span>04</span> Transmissiya (DCT, AT, CVT)</a>
+      <a href="#a5" class="toc-item"><span>05</span> To'liq Tortish Tizimlari (AWD/4WD)</a>
+      <a href="#a6" class="toc-item"><span>06</span> ADAS & Avtopilot Xavfsizligi</a>
+      <a href="#a7" class="toc-item"><span>07</span> Kuzov Turlari & Aerodinamika</a>
+      <a href="#a8" class="toc-item"><span>08</span> Modellar Katalogi & Tanlov</a>
+      <a href="#a9" class="toc-item"><span>09</span> Avtoservis & Texnik Ko'rik</a>
+      <a href="#a10" class="toc-item"><span>10</span> Avtokredit, Lizing & Kafolat</a>
+    </div>
+  </div>
+
+  <!-- 10 TA BOB -->
+  <main class="chapters-wrapper">
+
+    <!-- 1 -->
+    <article class="auto-card" id="a1">
+      <div class="auto-header">
+        <span class="auto-badge">1-BOB • ICHKI YONUV DVIGATELLARI</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 12 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Ichki Yonuv Dvigatellari (ICE): Qatordagi, V-Shaklidagi va Bokser</h2>
+      <p class="auto-desc">Ichki yonuv dvigateli 150 yildan buyon takomillashib kelmoqda. To'g'ridan-to'g'ri yonilg'i purkash (GDI), o'zgaruvchan fazalar (VVT) va twin-scroll turbinalar unumdorlikni eng yuqori cho'qqiga chiqardi.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80" alt="V8 Engine"/>
+        <div class="auto-body">
+          <h4>Silindrlar Konfiguratsiyasi:</h4>
+          <p>Qatordagi 4 va 6 silindrli motorlar tebranishsiz muvozanati bilan mashhur. V8 va V12 motorlar esa past aylanishlardanoq ulkan aylanuvchi moment (torque) hosil qiladi.</p>
+          <ul class="auto-list">
+            <li><strong>Biturbo va Supercharger:</strong> Egzoz gazlari yoki mexanik kompressor yordamida havoni bosim ostida kameraga haydash.</li>
+            <li><strong>Bokser (Opozit) Dvigatel:</strong> Porsche va Subaru avtomobillarida og'irlik markazini yerga yaqinlashtirib, boshqaruvni yaxshilaydi.</li>
+            <li><strong>Termal Samaradorlik:</strong> Eng ilg'or benzin dvigatellarida FIK (foydali ish koeffitsienti) 40-42% ga yetkazilgan.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Turbinali dvigatellarda har 7,000-8,000 km da to'liq sintetik moy almashtirilishi shart.</span>
+        <button class="btn-primary" onclick="showToast('1-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="auto-card" id="a2">
+      <div class="auto-header">
+        <span class="auto-badge">2-BOB • ELEKTROMOBILLAR</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 14 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Elektromobillar: 800V Kuchlanish, LFP va Qattiq Jismli Batareyalar</h2>
+      <p class="auto-desc">Elektromobillar (BEV) harakatlanishning eng ekologik va samarali yo'nalishidir. Elektr motorning FIK ko'rsatkichi 95% ga yetadi va 0 aylanishdan boshlab maksimal moment beradi.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=800&q=80" alt="Electric Car Platform"/>
+        <div class="auto-body">
+          <h4>800 Voltli Ultra-Tez Quvvatlash:</h4>
+          <p>Porsche Taycan va Hyundai E-GMP platformalari 800V arxitekturasi tufayli akkumulyatorni 10% dan 80% gacha 18 daqiqada 350 kVt quvvat bilan to'ldiradi.</p>
+          <ul class="auto-list">
+            <li><strong>LFP (Litiy-temir-fosfat):</strong> O'ta xavfsiz, yonmaydigan va 3000+ zaryad sikliga chidamli akkumulyator turi.</li>
+            <li><strong>NMC (Nikel-Marganes-Kobalt):</strong> Eng yuqori energiya zichligiga ega uzoq masofali batareyalar.</li>
+            <li><strong>Regenerativ Tormozlanish:</strong> Tormoz bosilganda motor generator rejimiga o'tib, energiyani batareyaga qaytaradi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Batareya uzoq yillik salomatligi uchun uni doimiy 20% dan 80% oralig'ida quvvatlang.</span>
+        <button class="btn-primary" onclick="showToast('2-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="auto-card" id="a3">
+      <div class="auto-header">
+        <span class="auto-badge">3-BOB • GIBRID TIZIMLAR</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 10 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Gibrid Texnologiyalar: Mild Hybrid, HEV va Plug-in (PHEV)</h2>
+      <p class="auto-desc">Gibrid avtomobillar an'anaviy dvigatelning uzoq masofaga yurish imkoniyatini elektr motorning tejamkorligi bilan birlashtiradi.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80" alt="Hybrid Drivetrain"/>
+        <div class="auto-body">
+          <h4>PHEV (Rozetkadan Quvvatlanuvchi) Inqilobi:</h4>
+          <p>PHEV avtomobillari shaharda 70-100 km masofani faqat elektrda nol sarf bilan bosib o'tadi, uzoq yo'lda esa benzin dvigateli avtomatik ishga tushadi.</p>
+          <ul class="auto-list">
+            <li><strong>MHEV (48V Mild Hybrid):</strong> Starter-generator tezlanishda 10-15 ot kuchi qo'shadi va Start-Stopni silliq qiladi.</li>
+            <li><strong>HEV (Toyota Parallel Gibrid):</strong> Planetar uzatma orqali motor va elektr energiyasini ideal taqsimlaydi.</li>
+            <li><strong>Yoqilg'i Sarfi:</strong> Shahar tirbandliklarida sarf 100 km ga 4-5 litrgacha tushadi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Shaharda ko'p yuruvchi haydovchilar uchun PHEV eng iqtisodiy yechimdir.</span>
+        <button class="btn-primary" onclick="showToast('3-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="auto-card" id="a4">
+      <div class="auto-header">
+        <span class="auto-badge">4-BOB • TRANSMISSIYA</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 11 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Transmissiya Turlari: Gidroavtomat, Robot (DCT) va Variator</h2>
+      <p class="auto-desc">Transmissiya dvigatel quvvatini g'ildiraklarga yetkazuvchi asosiy uzatmadir. Noto'g'ri tanlangan transmissiya hatto kuchli dvigatel unumdorligini ham so'ndirishi mumkin.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=800&q=80" alt="Dual Clutch Transmission"/>
+        <div class="auto-body">
+          <h4>Qaysi Korobka Ishonchliroq?</h4>
+          <p>Klassik ZF 8-pog'onali gidrotransformatorli avtomatlar eng yuqori qulaylik va resursga ega. Porsche PDK va VW DSG ikki muftali robotlari esa uzatmani 8 millisoniyada almashtiradi.</p>
+          <ul class="auto-list">
+            <li><strong>Gidroavtomat (AT):</strong> Gidrotransformator orqali silliq siljish, og'ir sharoit va tirkama tortishga eng mos.</li>
+            <li><strong>Ikki Muftali Robot (DCT/PDK):</strong> Poyga tezligidagi almashish, benzin sarfini kamaytiradi.</li>
+            <li><strong>Variator (CVT):</strong> Pog'onasiz konuslar orqali sokin shahar safari, ammo og'ir yuklamani yoqtirmaydi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Har qanday avtomat korobka moyi har 60,000 km da almashtirilishi shart.</span>
+        <button class="btn-primary" onclick="showToast('4-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 5 -->
+    <article class="auto-card" id="a5">
+      <div class="auto-header">
+        <span class="auto-badge">5-BOB • TORTISH TIZIMI</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 11 daqiqa</span>
+      </div>
+      <h2 class="auto-title">To'liq Tortish Tizimlari: Doimiy AWD vs Ulanuvchi 4WD</h2>
+      <p class="auto-desc">Barcha to'rt g'ildirakning tortishi muz, qor va loyda xavfsizlikni 3 baravarga oshiradi. Audi Quattro, BMW xDrive va Mercedes 4MATIC tizimlari o'zaro farqlanadi.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="All Wheel Drive"/>
+        <div class="auto-body">
+          <h4>Torque Vectoring (Momentni Taqsimlash):</h4>
+          <p>Zamonaviy elektron differensiallar burilish vaqtida tashqi orqa g'ildirakka ko'proq kuch berib, avtomobilni burilish ichiga faol buradi.</p>
+          <ul class="auto-list">
+            <li><strong>Torsen Differensiali:</strong> Sof mexanik, reaksiyasi nol soniya kechikishsiz doimiy to'liq tortish.</li>
+            <li><strong>Haldex / Ko'p Diskli Mufta:</strong> Old g'ildirak sirpanib ketganda orqa o'qni millisoniyalarda ulaydi.</li>
+            <li><strong>Qattiq 4WD (Part-Time):</strong> Faqat yo'lsizlikda qo'lda ulanadigan, asfaltda ishlatib bo'lmaydigan jiddiy jip tizimi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: AWD tizimli avtomobilda to'rtta shina ham bir xil eskirish darajasi va modelda bo'lishi kerak.</span>
+        <button class="btn-primary" onclick="showToast('5-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 6 -->
+    <article class="auto-card" id="a6">
+      <div class="auto-header">
+        <span class="auto-badge">6-BOB • XAVFSIZLIK VA ADAS</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 13 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Faol Xavfsizlik: ADAS, Lidar, ESP va Favqulodda Tormoz</h2>
+      <p class="auto-desc">Zamonaviy avtomobillar yo'l harakatini radar, kameralar va optik Lidar sensorlari orqali sekundiga yuzlab marta skanerlab boradi.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=800&q=80" alt="Autonomous Driving Sensors"/>
+        <div class="auto-body">
+          <h4>2-Darajali va 3-Darajali Avtopilot:</h4>
+          <p>Adaptiv kruiz-kontrol (ACC) oldindagi mashina tezligiga moslashadi, qatorda ushlab turish (Lane Keep) esa rulni avtomatik yo'naltiradi.</p>
+          <ul class="auto-list">
+            <li><strong>AEB (Favqulodda Tormoz):</strong> Piyoda yoki to'siq chiqqanda haydovchi ulgurmasa, avtomobil o'zi to'liq tormoz bosadi.</li>
+            <li><strong>ESP / ESC (Kurs Barqarorligi):</strong> Mashina sirpanganda individual g'ildiraklarni tormozlab, ag'darilishdan saqlaydi.</li>
+            <li><strong>Ko'r Zonalarni Nazorat Qilish:</strong> Yon oynalarda ko'rinmaydigan transportni indikator va ovoz bilan ogohlantiradi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Xavfsizlik elektronikasiga to'liq tayanib qolmasdan, doimo yo'lga hushyor bo'ling.</span>
+        <button class="btn-primary" onclick="showToast('6-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 7 -->
+    <article class="auto-card" id="a7">
+      <div class="auto-header">
+        <span class="auto-badge">7-BOB • KUZOV TURLARI</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 10 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Kuzov Turlari va Aerodinamik Koeffitsient (Cd)</h2>
+      <p class="auto-desc">Avtomobil shakli faqat chiroy emas, balki shovqin darajasi, yoqilg'i tejamkorligi va yuqori tezlikdagi bosim kuchi (downforce) garovidir.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=800&q=80" alt="Aerodynamic Sedan"/>
+        <div class="auto-body">
+          <h4>Kuzov Turlari Xususiyatlari:</h4>
+          <p>Sedan eng yaxshi boshqaruv va jimlikni beradi. Krossover (SUV) esa baland klirens va amaliy yukxona bilan shahar uchun qulaydir.</p>
+          <ul class="auto-list">
+            <li><strong>Aerodinamik Koeffitsient (Cd):</strong> Mercedes EQS da 0.20 ga yetkazilgan bo'lib, shamol qarshiligini minimal qiladi.</li>
+            <li><strong>Kupe va Liftbek:</strong> Sport uslubdagi tushuvchi tom chizig'i va katta ochiluvchi bagaj eshigi.</li>
+            <li><strong>Kuzov Qattiqligi (Torsional Rigidity):</strong> Yuqori mustahkamlikdagi bor po'latlari va alyuminiy qotishmalari avariyada salonni saqlab qoladi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Oila uchun SUV, uzoq masofalarga tezkor safar uchun biznes sedan tanlang.</span>
+        <button class="btn-primary" onclick="showToast('7-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 8 -->
+    <article class="auto-card" id="a8">
+      <div class="auto-header">
+        <span class="auto-badge">8-BOB • MODELLAR KATALOGI</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 12 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Premium Avtomobillar Katalogi va Solishtirma Tahlil</h2>
+      <p class="auto-desc">Dunyo bozoridagi eng nufuzli nemis va britan premium modellari parametrlarini taqqoslaymiz.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=800&q=80" alt="Mercedes AMG GT"/>
+        <div class="auto-body">
+          <h4>Flagman Modellarning Texnik Tavsifi:</h4>
+          <p>Har bir avtomobil o'ziga xos muhandislik xarakteriga ega: Porsche aniqlik, Mercedes hashamat, BMW esa haydash zavqiga yo'naltirilgan.</p>
+          <ul class="auto-list">
+            <li><strong>Mercedes-AMG GT Coupe:</strong> 4.0L V8 Biturbo, 585 ot kuchi, 0-100 km/s: 3.2s ($165,000).</li>
+            <li><strong>Porsche 911 Turbo S:</strong> 3.8L Bokser Biturbo, 650 ot kuchi, 0-100 km/s: 2.7s ($210,000).</li>
+            <li><strong>BMW M8 Gran Coupe:</strong> 4.4L V8 Twin-Power, 625 ot kuchi, 0-100 km/s: 3.0s ($142,000).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Avtomobil tanlashdan oldin albatta 2 xil yo'l qoplamasida test-drayv o'tkazing.</span>
+        <button class="btn-primary" onclick="showToast('8-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 9 -->
+    <article class="auto-card" id="a9">
+      <div class="auto-header">
+        <span class="auto-badge">9-BOB • TEXNIK XIZMAT</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 11 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Profilaktik Servis: Tormoz, Shinalar va Diagnostika</h2>
+      <p class="auto-desc">Avtomobilning xavfsizligi va uzoq umr ko'rishi uning o'z vaqtida o'tkaziladigan texnik ko'rigiga bog'liq. Eng kichik nosozlikni erta aniqlash katta xarajatlarning oldini oladi.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=800&q=80" alt="Car Maintenance"/>
+        <div class="auto-body">
+          <h4>Majburiy Tekshiruv Rejasi:</h4>
+          <p>Zamonaviy OBD2 skanerlari barcha bloklardagi xatoliklarni kodlar orqali ko'rsatib beradi. Tormoz suyuqligi gigroskopik bo'lgani sababli har 2 yilda almashtiriladi.</p>
+          <ul class="auto-list">
+            <li><strong>Tormoz Kolodkalari va Disklari:</strong> Qalinligi 3 mm dan kamayganda zudlik bilan yangilash lozim.</li>
+            <li><strong>Shina Balansi va Razval-Sxojdeniye:</strong> Har 10,000 km da burchaklarni to'g'irlash shinalar bir tekis yeyilishini ta'minlaydi.</li>
+            <li><strong>Sovutish Suyuqligi (Antifriz):</strong> Alyuminiy radiatorlarni korroziyadan saqlash uchun har 4 yilda yangilanadi.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Muhim tavsiya: Shinalardagi havo bosimini har oyda 1 marta tekshirib turing (standart 2.2-2.4 bar).</span>
+        <button class="btn-primary" onclick="showToast('9-Bob o\'zlashtirildi!')">Bobni yakunlash ✓</button>
+      </div>
+    </article>
+
+    <!-- 10 -->
+    <article class="auto-card" id="a10">
+      <div class="auto-header">
+        <span class="auto-badge">10-BOB • XARID VA KAFOLAT</span>
+        <span style="color:var(--muted);font-size:0.85rem;">O'qish vaqti: 13 daqiqa</span>
+      </div>
+      <h2 class="auto-title">Avtokredit, Lizing, Sug'urta (KASKO) va Yuridik Xavfsizlik</h2>
+      <p class="auto-desc">Yangi yoki ikkilamchi bozordan avtomobil xarid qilishda moliyaviy shartnomalar, kafolat majburiyatlari va to'liq sug'urta qoplamalarini bilish nihoyatda muhimdir.</p>
+      
+      <div class="auto-grid">
+        <img class="auto-img" src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80" alt="Car Purchase Contract"/>
+        <div class="auto-body">
+          <h4>Moliyaviy Asboblar Taqsimoti:</h4>
+          <p>Yuridik shaxslar uchun lizing soliq imtiyozlarini beradi. Jismoniy shaxslar uchun esa past foizli avtokredit va to'liq KASKO sug'urtasi xotirjamlik garovidir.</p>
+          <ul class="auto-list">
+            <li><strong>Rasmiy Zavod Kafolati:</strong> Kamida 3 yil yoki 100,000 km bo'lib, motor va korobkaning barcha nuqsonlarini qoplaydi.</li>
+            <li><strong>To'liq KASKO Sug'urtasi:</strong> YTH, o'g'irlik, tabiiy ofat va noma'lum shaxslar yetkazgan zararni to'liq to'lab beradi.</li>
+            <li><strong>Yuridik Tekshiruv:</strong> Ikkilamchi bozorda avtomobilning garovda emasligi va taqiqlar yo'qligini reyestrdan tekshirish.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="auto-action-bar">
+        <span style="color:var(--primary);font-weight:700;">Tabriklaymiz! Avtomobilsozlik va xarid bo'yicha barcha 10 bobni to'liq tamomladingiz!</span>
+        <button class="btn-primary" onclick="showToast('Tabriklaymiz! Barcha 10 bob muvaffaqiyatli o\'zlashtirildi!')">Barcha 10 Bobni Yakunlash 🎓</button>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>
+    <p>© 2026 Toxa Avto. Avtomobilsozlik, muhandislik va xarid bo'yicha to'liq 10 boblik darslik.</p>
+  </footer>
+</div>
+
+<div id="toast">🚗 <span id="toastMsg">Xabar</span></div>
+
+<script>
+// Canvas Animated Highway Streaks
+const canvas = document.getElementById('roadCanvas');
+const ctx = canvas.getContext('2d');
+let w, h;
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+resize();
+window.addEventListener('resize', resize);
+
+const lines = [];
+for(let i=0; i<45; i++){
+  lines.push({
+    x: Math.random()*w, y: Math.random()*h,
+    len: 60 + Math.random()*150, speed: 4 + Math.random()*8,
+    color: Math.random() > 0.4 ? 'rgba(255,42,42,' : 'rgba(255,200,200,',
+    alpha: 0.1 + Math.random()*0.3
+  });
+}
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  for(let l of lines){
+    ctx.beginPath();
+    ctx.strokeStyle = l.color + l.alpha + ')';
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(l.x, l.y);
+    ctx.lineTo(l.x - l.len * 0.3, l.y + l.len);
+    ctx.stroke();
+    l.y += l.speed;
+    l.x -= l.speed * 0.3;
+    if(l.y > h){ l.y = -l.len; l.x = Math.random()*w + 100; }
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Toast
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// Multilingual switch
+function setLang(lang){
+  document.querySelectorAll('.l-btn').forEach(b => b.classList.toggle('active', b.textContent.trim().toLowerCase() === lang));
+  showToast(lang.toUpperCase() + " tili tanlandi!");
+}
+</script>
+</body>
+</html>
